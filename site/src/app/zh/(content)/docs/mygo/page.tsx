@@ -12,19 +12,21 @@ export default function Page() {
       <p>它由 <a href="https://github.com/houko">@houko</a>（小莫）开发，最早以 <a href="https://github.com/yldm-tech/mygo-kubai-icons">yldm-tech/mygo-kubai-icons</a> 发布，是图标的第一个 Go 移植，现已并入 Kubai Icons 主仓库。见<a href="#credits">致谢</a>。</p>
       <h2>安装</h2>
       <Code lang="bash" code="go get github.com/kubai087/kubai-icons/packages/mygo/kubai@latest" />
-      <p>需要 Go 1.27.3 和 MyGo v0.8.3 或更高版本。版本号与 npm 软件包一致，同一版本对应同一次 Kubai Icons 发布中的图标。</p>
+      <p>需要 Go 1.27.3 和 MyGo v1.0.0-beta.13 或更高版本。版本号与 npm 软件包一致，同一版本对应同一次 Kubai Icons 发布中的图标。</p>
       <p>模块包含全部三种风格，各在一个包里：<code>kubai</code> 是<Link href="/zh/docs/customize/">分层图标</Link>的彩色和柔和两种变体，<code>duotone</code> 是<Link href="/zh/docs/guides/duotone/">双色图标</Link>，<code>line</code> 是<Link href="/zh/docs/guides/line/">线性图标</Link>。一次 <code>go get</code> 即可添加整个模块。</p>
       <h2>用法</h2>
       <p>每个图标是一个函数，返回 <code>*kubai.Icon</code>。<code>View</code> 显示图标，指针悬停时播放动效：</p>
       <Code lang="go" code={`import (
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/kubai087/kubai-icons/packages/mygo/kubai"
 )
 
-func sidebar(c *ui.Context) {
-	ui.Row(c).Gap(8).Children(func() {
-		kubai.Folder().View(c, kubai.Options{Size: 24})
-		ui.Text(c, "Documents")
+func sidebar() {
+	hovered := ui.NewSignal(false)
+	ui.Row().Style(style.Gap(8)).OnHover(hovered.Set).Children(func() {
+		kubai.Folder().View(kubai.Options{Size: 24, Hovered: hovered.Get})
+		ui.Text("Documents")
 	})
 }`} />
       <p>函数名是网站上的图标名称改写成 MixedCaps：<code>folder-plus</code> 是 <code>FolderPlus</code>，<code>wifi-off</code> 是 <code>WifiOff</code>。带角标和斜杠的图标也有各自的函数，例如 <code>FolderCheck</code> 和 <code>BellOff</code>。</p>
@@ -34,12 +36,13 @@ func sidebar(c *ui.Context) {
         <tbody>
           <tr><td><code>Size</code></td><td>宽高，单位 DIP，默认 24。投影会略超出这个范围。</td></tr>
           <tr><td><code>Color</code></td><td>主色，默认 <code>kubai.DefaultColor</code>（#5393FF）。图标的所有颜色都由它推导，与网页版相同。</td></tr>
+          <tr><td><code>ColorFunc</code></td><td>返回主色的函数。返回值变化时图标随之更新，例如跟随主题。</td></tr>
           <tr><td><code>Variant</code></td><td><code>kubai.Color</code>（默认）或 <code>kubai.Soft</code>，与网页版的变体相同。</td></tr>
           <tr><td><code>BadgeColor</code></td><td>角标圆底的颜色。不设置时为深灰色。</td></tr>
           <tr><td><code>SemanticBadge</code></td><td>改为按含义给角标上色：添加是绿色，删除是红色。</td></tr>
-          <tr><td><code>Hovered</code></td><td>按悬停状态播放动效，让按钮等父元素来控制：<code>{"Options{Hovered: button.Hovered()}"}</code>。</td></tr>
+          <tr><td><code>Hovered</code></td><td>一个函数，动效按它的返回值播放：返回 true 时，图标像被指针悬停一样播放动效。按钮等父元素可以用它来控制图标。</td></tr>
           <tr><td><code>Still</code></td><td>无论指针怎样移动都保持静止。<code>Hovered</code> 仍然可以让它播放动效。</td></tr>
-          <tr><td><code>Active</code></td><td>点击切换类图标的选中状态，例如已收藏的书签。<code>Icon.Tap()</code> 返回图标是否可以点击切换。</td></tr>
+          <tr><td><code>Active</code></td><td>一个函数，返回点击切换类图标的选中状态，例如已收藏的书签。<code>Icon.Tap()</code> 返回图标是否可以点击切换。</td></tr>
           <tr><td><code>NoShadow</code></td><td>不画投影。</td></tr>
           <tr><td><code>Label</code></td><td>无障碍标签。不设置时，图标视为装饰，辅助技术会忽略它。</td></tr>
         </tbody>
@@ -53,10 +56,12 @@ func sidebar(c *ui.Context) {
 	"github.com/kubai087/kubai-icons/packages/mygo/line"
 )
 
-duotone.Folder().View(c, duotone.Options{Size: 24})
-line.Folder().View(c, line.Options{Size: 24})
-line.Folder().View(c, line.Options{Size: 24, Variant: line.Fill})
-line.Folder().View(c, line.Options{Size: 24, Variant: line.SolidTint, StrokeWidth: 1.5})`} />
+func folderStyles() {
+	duotone.Folder().View(duotone.Options{Size: 24})
+	line.Folder().View(line.Options{Size: 24})
+	line.Folder().View(line.Options{Size: 24, Variant: line.Fill})
+	line.Folder().View(line.Options{Size: 24, Variant: line.SolidTint, StrokeWidth: 1.5})
+}`} />
       <table>
         <thead><tr><th>字段</th><th>说明</th></tr></thead>
         <tbody>
@@ -68,7 +73,7 @@ line.Folder().View(c, line.Options{Size: 24, Variant: line.SolidTint, StrokeWidt
           <tr><td><code>Variant</code></td><td>线性：<code>line.Outline</code>（默认）、<code>line.LineDuo</code>、<code>line.Fill</code> 或 <code>line.SolidTint</code>，与网页版的四种变体相同。</td></tr>
           <tr><td><code>StrokeWidth</code></td><td>线性：描边宽度，默认 2。大于 0 的任意宽度都按网页版的方式绘制。</td></tr>
           <tr><td><code>Fill</code></td><td>线性：等同于 <code>Variant: line.Fill</code>。</td></tr>
-          <tr><td><code>Hovered</code></td><td>按悬停状态播放动效，让按钮等父元素来控制。</td></tr>
+          <tr><td><code>Hovered</code></td><td>动效跟随的函数：返回 true 时，图标按悬停状态播放。</td></tr>
           <tr><td><code>Still</code></td><td>无论指针如何，图标都保持静止。<code>Hovered</code> 仍然可以让它动。</td></tr>
           <tr><td><code>Label</code></td><td>无障碍标签。</td></tr>
         </tbody>

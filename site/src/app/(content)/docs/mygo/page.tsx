@@ -12,19 +12,21 @@ export default function Page() {
       <p>It was written by <a href="https://github.com/houko">@houko</a> (小莫) and first published as <a href="https://github.com/yldm-tech/mygo-kubai-icons">yldm-tech/mygo-kubai-icons</a>, the first port of the icons to Go. It is now part of the Kubai Icons repository. See <a href="#credits">Credits</a>.</p>
       <h2>Install</h2>
       <Code lang="bash" code="go get github.com/kubai087/kubai-icons/packages/mygo/kubai@latest" />
-      <p>It requires Go 1.27.3 and MyGo v0.8.3 or later. Versions follow the npm packages, so each version holds the icons of the same Kubai Icons release.</p>
+      <p>It requires Go 1.27.3 and MyGo v1.0.0-beta.13 or later. Versions follow the npm packages, so each version holds the icons of the same Kubai Icons release.</p>
       <p>The module holds all three styles, each in its own package: the <Link href="/docs/customize/">layered icons</Link> in <code>kubai</code>, in the color and soft variants; the <Link href="/docs/guides/duotone/">two-tone icons</Link> in <code>duotone</code>; and the <Link href="/docs/guides/line/">line icons</Link> in <code>line</code>. One <code>go get</code> adds the whole module.</p>
       <h2>Use</h2>
       <p>Each icon is a function that returns a <code>*kubai.Icon</code>. <code>View</code> shows the icon and plays its motion while the pointer is over it:</p>
       <Code lang="go" code={`import (
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/kubai087/kubai-icons/packages/mygo/kubai"
 )
 
-func sidebar(c *ui.Context) {
-	ui.Row(c).Gap(8).Children(func() {
-		kubai.Folder().View(c, kubai.Options{Size: 24})
-		ui.Text(c, "Documents")
+func sidebar() {
+	hovered := ui.NewSignal(false)
+	ui.Row().Style(style.Gap(8)).OnHover(hovered.Set).Children(func() {
+		kubai.Folder().View(kubai.Options{Size: 24, Hovered: hovered.Get})
+		ui.Text("Documents")
 	})
 }`} />
       <p>Function names are the icon names on the website in MixedCaps: <code>folder-plus</code> is <code>FolderPlus</code>, <code>wifi-off</code> is <code>WifiOff</code>. Badged and slashed icons have their own functions, such as <code>FolderCheck</code> and <code>BellOff</code>.</p>
@@ -34,12 +36,13 @@ func sidebar(c *ui.Context) {
         <tbody>
           <tr><td><code>Size</code></td><td>Width and height in DIPs, 24 by default. The drop shadow reaches a little past it.</td></tr>
           <tr><td><code>Color</code></td><td>The accent color, <code>kubai.DefaultColor</code> (#5393FF) by default. Every color in the icon is derived from it, as on the web.</td></tr>
+          <tr><td><code>ColorFunc</code></td><td>A function that gives the accent color. The icon follows it as it changes, for example with the theme.</td></tr>
           <tr><td><code>Variant</code></td><td><code>kubai.Color</code> (default) or <code>kubai.Soft</code>, the same variants as on the web.</td></tr>
           <tr><td><code>BadgeColor</code></td><td>The color of a corner badge&apos;s disc. Without one, the badge is dark gray.</td></tr>
           <tr><td><code>SemanticBadge</code></td><td>Colors each badge by its meaning instead: green for add, red for remove.</td></tr>
-          <tr><td><code>Hovered</code></td><td>Plays the motion as if the pointer were over the icon, so a parent such as a button can drive it: <code>{"Options{Hovered: button.Hovered()}"}</code>.</td></tr>
+          <tr><td><code>Hovered</code></td><td>A function the motion follows: while it returns true, the icon plays as if the pointer were over it. A parent such as a button can drive the icon this way.</td></tr>
           <tr><td><code>Still</code></td><td>Keeps the icon at rest whatever the pointer does. <code>Hovered</code> still moves it.</td></tr>
-          <tr><td><code>Active</code></td><td>The on state of an icon that a click toggles, such as a saved bookmark. <code>Icon.Tap()</code> reports whether an icon toggles.</td></tr>
+          <tr><td><code>Active</code></td><td>A function that gives the on state of an icon that a click toggles, such as a saved bookmark. <code>Icon.Tap()</code> reports whether an icon toggles.</td></tr>
           <tr><td><code>NoShadow</code></td><td>Leaves out the drop shadow.</td></tr>
           <tr><td><code>Label</code></td><td>The accessibility label. Without one, the icon is decorative and hidden from assistive technology.</td></tr>
         </tbody>
@@ -53,10 +56,12 @@ func sidebar(c *ui.Context) {
 	"github.com/kubai087/kubai-icons/packages/mygo/line"
 )
 
-duotone.Folder().View(c, duotone.Options{Size: 24})
-line.Folder().View(c, line.Options{Size: 24})
-line.Folder().View(c, line.Options{Size: 24, Variant: line.Fill})
-line.Folder().View(c, line.Options{Size: 24, Variant: line.SolidTint, StrokeWidth: 1.5})`} />
+func folderStyles() {
+	duotone.Folder().View(duotone.Options{Size: 24})
+	line.Folder().View(line.Options{Size: 24})
+	line.Folder().View(line.Options{Size: 24, Variant: line.Fill})
+	line.Folder().View(line.Options{Size: 24, Variant: line.SolidTint, StrokeWidth: 1.5})
+}`} />
       <table>
         <thead><tr><th>Field</th><th>Description</th></tr></thead>
         <tbody>
@@ -68,7 +73,7 @@ line.Folder().View(c, line.Options{Size: 24, Variant: line.SolidTint, StrokeWidt
           <tr><td><code>Variant</code></td><td>Line: <code>line.Outline</code> (default), <code>line.LineDuo</code>, <code>line.Fill</code> or <code>line.SolidTint</code>, the same variants as on the web.</td></tr>
           <tr><td><code>StrokeWidth</code></td><td>Line: the stroke width, 2 by default. Any width above 0 is drawn as on the web.</td></tr>
           <tr><td><code>Fill</code></td><td>Line: the same as <code>Variant: line.Fill</code>.</td></tr>
-          <tr><td><code>Hovered</code></td><td>Plays the motion as if the pointer were over the icon, so a parent such as a button can drive it.</td></tr>
+          <tr><td><code>Hovered</code></td><td>A function the motion follows: while it returns true, the icon plays as if the pointer were over it.</td></tr>
           <tr><td><code>Still</code></td><td>Keeps the icon at rest whatever the pointer does. <code>Hovered</code> still moves it.</td></tr>
           <tr><td><code>Label</code></td><td>The accessibility label.</td></tr>
         </tbody>
